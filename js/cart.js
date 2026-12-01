@@ -54,6 +54,7 @@
         qty: qty || 1,
         meta: { metal: finish, charmId: charm.id, priceKey: charm.priceKey },
       }).then(function (cart) {
+        if (root.Analytics) root.Analytics.event('AddToCart', { content_name: charm.name, value: root.Pricing.charmCents(charm) / 100, currency: 'USD' });
         if (root.Util) root.Util.announce(charm.name + ' added to the cart. ' + root.CS.priceNotes.metal);
         return cart;
       });
@@ -68,6 +69,7 @@
         qty: 1,
         meta: extraMeta || {},
       }).then(function (cart) {
+        if (root.Analytics) root.Analytics.event('AddToCart', { content_name: product.name, value: root.Pricing.priceCents(product.priceKey) / 100, currency: 'USD' });
         if (root.Util) root.Util.announce(product.name + ' added to the cart.');
         return cart;
       });
@@ -121,6 +123,7 @@
           demo: true,
         },
       }).then(function (cart) {
+        if (root.Analytics) root.Analytics.event('AddToCart', { content_name: name, value: cents / 100, currency: 'USD' });
         if (root.Util) root.Util.announce(name + ' added to the cart. 3-month minimum. No payment is taken in this prototype.');
         return cart;
       });
@@ -160,6 +163,7 @@
           return next;
         });
       }).then(function (cart) {
+        if (root.Analytics) root.Analytics.event('AddToCart', { content_name: name, value: braceletUnitCents(design) / 100, currency: 'USD' });
         if (root.Util) root.Util.announce('Bracelet added to the cart.');
         return cart;
       });

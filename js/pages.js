@@ -44,8 +44,8 @@
   }
 
   var HOME_COLLECTIONS = [
-    { key: 'gold', image: 'assets/mood/gold-light.jpg', line: 'A warm tone. The same prices as silver.' },
-    { key: 'silver', image: 'assets/mood/silver-light.jpg', line: 'A cool tone. The same prices as gold.' },
+    { key: 'gold', image: root.CS.photos.gold, line: 'A warm tone. The same prices as silver.' },
+    { key: 'silver', image: root.CS.photos.silver, line: 'A cool tone. The same prices as gold.' },
     { key: 'teacher', line: 'For the people who keep a classroom.' },
     { key: 'selflove', line: 'Links for the days you choose yourself.' },
     { key: 'little', line: 'Small joys, kept on the wrist.' },
@@ -59,7 +59,7 @@
       var media = item.image
         ? '<div class="collection-art"><img src="' + item.image + '" alt=""></div>'
         : '';
-      var credit = item.image ? '<p class="concept-label">Mood imagery. Not a Fiorvelle piece.</p>' : '';
+      var credit = item.image ? '<p class="concept-label">Concept imagery of a 9mm link bracelet. Not a Fiorvelle product photograph.</p>' : '';
       return '<a class="collection-card' + (item.image ? ' has-photo' : '') + '" href="' + page.href + '">' +
         media + '<h3>' + root.Util.esc(page.label) + '</h3><p>' + root.Util.esc(item.line) + '</p>' + credit + '</a>';
     }).join('');
@@ -240,6 +240,130 @@
     fill('club-later', root.CS.club.laterShipment);
   }
 
+  function profileMarkup() {
+    function chips(name, items, single) {
+      return '<div class="profile-choices" data-single="' + (single ? 'true' : 'false') + '">' + items.map(function (item) {
+        return '<button type="button" data-profile="' + name + '" data-value="' + item[0] + '" aria-pressed="false">' + root.Util.esc(item[1]) + '</button>';
+      }).join('') + '</div>';
+    }
+    var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var monthOpts = '<option value="">Skip</option>' + months.map(function (name, i) {
+      return '<option value="' + (i + 1) + '">' + name + '</option>';
+    }).join('');
+    var dayOpts = '<option value="">Skip</option>';
+    for (var day = 1; day <= 31; day++) dayOpts += '<option value="' + day + '">' + day + '</option>';
+    return '' +
+      '<p class="eyebrow">Charm profile</p>' +
+      '<p>A few taps, so later months can feel like you.</p>' +
+      '<p class="note">Used only to choose your charms.</p>' +
+      '<fieldset class="profile-q"><span class="q">Birthday month and day, optional</span>' +
+        '<div class="profile-dates"><label><span>Month</span><select data-profile-month>' + monthOpts + '</select></label>' +
+        '<label><span>Day</span><select data-profile-day>' + dayOpts + '</select></label></div></fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Pets</span>' + chips('pet', [['cat', 'Cat person'], ['dog', 'Dog person'], ['both', 'Both'], ['neither', 'Neither']], true) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Favorite colors</span>' + chips('color', [['blush', 'Blush'], ['red', 'Red'], ['blue', 'Blue'], ['green', 'Green'], ['gold', 'Gold'], ['black', 'Black'], ['white', 'White'], ['purple', 'Purple']], false) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Hobbies and interests</span>' + chips('hobby', [['reading', 'Reading'], ['travel', 'Travel'], ['beach', 'Beach'], ['coffee', 'Coffee'], ['baking', 'Baking'], ['music', 'Music'], ['sports', 'Sports'], ['faith', 'Faith'], ['teaching', 'Teaching'], ['nature', 'Nature'], ['fashion', 'Fashion'], ['gaming', 'Gaming'], ['other', 'Other']], false) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Favorite season</span>' + chips('season', [['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']], true) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Zodiac, optional</span><p class="note">Filled from the birthday when you give one. Tap to change it.</p>' + chips('zodiac', [['aries', 'Aries'], ['taurus', 'Taurus'], ['gemini', 'Gemini'], ['cancer', 'Cancer'], ['leo', 'Leo'], ['virgo', 'Virgo'], ['libra', 'Libra'], ['scorpio', 'Scorpio'], ['sagittarius', 'Sagittarius'], ['capricorn', 'Capricorn'], ['aquarius', 'Aquarius'], ['pisces', 'Pisces']], true) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Styles you love</span>' + chips('style', [['dainty', 'Dainty'], ['sparkly', 'Sparkly / crystal'], ['cute', 'Cute / whimsical'], ['classic', 'Classic'], ['letters', 'Letters and initials']], false) + '</fieldset>' +
+      '<fieldset class="profile-q"><span class="q">Anything you don’t want</span>' + chips('avoid', [['animals', 'Animals'], ['glitter', 'Glitter'], ['letters', 'Letters'], ['sports', 'Sports'], ['spooky', 'Spooky'], ['religious', 'Religious symbols'], ['none', 'Nothing to avoid']], false) + '</fieldset>' +
+      '<label class="field profile-q"><span>Anything else you’d love to see</span><textarea data-profile-notes maxlength="280" placeholder="Optional"></textarea></label>' +
+      '<label class="field"><span>Email, optional</span><input data-profile-email type="email" autocomplete="email" placeholder="Only if you want this kept with your signup"></label>';
+  }
+
+  function bindProfile(scope) {
+    if (!scope || scope.dataset.bound) return;
+    scope.dataset.bound = '1';
+    scope.addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-profile]');
+      if (!chip || !scope.contains(chip)) return;
+      var group = chip.parentElement;
+      var single = group.getAttribute('data-single') === 'true';
+      if (single) {
+        group.querySelectorAll('[data-profile]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn === chip ? 'true' : 'false');
+        });
+      } else if (chip.getAttribute('data-value') === 'none') {
+        group.querySelectorAll('[data-profile]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn === chip ? 'true' : 'false');
+        });
+      } else {
+        var none = group.querySelector('[data-value="none"]');
+        if (none) none.setAttribute('aria-pressed', 'false');
+        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      }
+      if (chip.getAttribute('data-profile') === 'zodiac') scope.dataset.zodiacTouched = '1';
+    });
+    scope.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-profile-month], [data-profile-day]')) return;
+      if (scope.dataset.zodiacTouched === '1') return;
+      var sign = root.Util.zodiacFor(scope.querySelector('[data-profile-month]').value, scope.querySelector('[data-profile-day]').value);
+      scope.querySelectorAll('[data-profile="zodiac"]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', sign && btn.getAttribute('data-value') === sign ? 'true' : 'false');
+      });
+    });
+  }
+
+  function readProfile(scope) {
+    function many(name) {
+      return Array.prototype.map.call(scope.querySelectorAll('[data-profile="' + name + '"][aria-pressed="true"]'), function (el) {
+        return el.getAttribute('data-value');
+      });
+    }
+    function one(name) {
+      var picked = many(name);
+      return picked[0] || '';
+    }
+    var notes = scope.querySelector('[data-profile-notes]');
+    var email = scope.querySelector('[data-profile-email]');
+    return {
+      profile: {
+        birthMonth: scope.querySelector('[data-profile-month]').value,
+        birthDay: scope.querySelector('[data-profile-day]').value,
+        pet: one('pet'),
+        colors: many('color'),
+        hobbies: many('hobby'),
+        season: one('season'),
+        zodiac: one('zodiac'),
+        styles: many('style'),
+        avoid: many('avoid'),
+        notes: notes ? notes.value.slice(0, 280) : '',
+      },
+      email: email ? email.value.trim() : '',
+    };
+  }
+
+  function fillProfile(scope, saved) {
+    if (!scope || !saved) return;
+    var month = scope.querySelector('[data-profile-month]');
+    var day = scope.querySelector('[data-profile-day]');
+    var notes = scope.querySelector('[data-profile-notes]');
+    if (month) month.value = saved.birthMonth || '';
+    if (day) day.value = saved.birthDay || '';
+    if (notes) notes.value = saved.notes || '';
+    ['pet', 'season', 'zodiac'].forEach(function (name) {
+      scope.querySelectorAll('[data-profile="' + name + '"]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', saved[name] && btn.getAttribute('data-value') === saved[name] ? 'true' : 'false');
+      });
+    });
+    var fields = { colors: 'color', hobbies: 'hobby', styles: 'style', avoid: 'avoid' };
+    Object.keys(fields).forEach(function (name) {
+      var values = saved[name] || [];
+      scope.querySelectorAll('[data-profile="' + fields[name] + '"]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', values.indexOf(btn.getAttribute('data-value')) !== -1 ? 'true' : 'false');
+      });
+    });
+  }
+
+  function storeCharmProfile(scope) {
+    var read = readProfile(scope);
+    root.Vault.setCharmProfile(read.profile);
+    var record = { source: 'charm-profile', profile: read.profile };
+    if (read.email) record.email = read.email;
+    return root.Shell.capture(record).then(function (result) {
+      return result;
+    });
+  }
+
   function club() {
     renderClubLists();
     var plans = document.getElementById('club-prepaid');
@@ -250,6 +374,13 @@
       }).join('');
     }
     renderMembership();
+    var profileStep = document.getElementById('profile-step');
+    if (profileStep) {
+      profileStep.innerHTML = profileMarkup() +
+        '<div class="cluster" style="margin-top:1rem"><button type="button" class="btn secondary" data-prev>Back</button><button type="button" class="btn" data-next>Next</button></div>';
+      bindProfile(profileStep);
+      fillProfile(profileStep, root.Vault.charmProfile());
+    }
     var step = 0;
     var answers = { who: '', mood: '', theme: '', metal: 'gold' };
     var steps = document.querySelectorAll('.quiz-step');
@@ -299,6 +430,8 @@
       if (answers.mood === 'playful') tags.push('butterfly');
       if (answers.mood === 'formal') tags.push('luxury');
       root.Vault.setQuiz({ who: answers.who, mood: answers.mood, theme: answers.theme, metal: metal, tags: tags });
+      var profileHost = document.getElementById('profile-step');
+      if (profileHost) storeCharmProfile(profileHost);
       root.Vault.setSubscription({
         metal: metal === 'silver' ? 'silver' : 'gold',
         cadence: 'monthly',
@@ -502,9 +635,17 @@
       if (e.target.id === 'cart-bundle') root.Cart.addBundle('gold');
       if (e.target.id === 'cart-tool') root.Cart.addTool();
       if (e.target.id === 'checkout') {
-        root.Commerce.current().beginCheckout().then(function (result) {
+        root.Cart.get().then(function (cart) {
+          var value = root.Cart.subtotalCents(cart) / 100;
+          if (root.Analytics) root.Analytics.event('InitiateCheckout', { value: value, currency: 'USD' });
+          return root.Commerce.current().beginCheckout();
+        }).then(function (result) {
+          if (result && result.url) {
+            window.location.href = result.url;
+            return;
+          }
           var note = document.getElementById('checkout-note');
-          if (note) note.textContent = result.message || root.CS.checkoutNote;
+          if (note) note.textContent = (result && result.message) || root.CS.checkoutNote;
         });
       }
       if (e.target.id === 'to-vault') {
@@ -596,11 +737,29 @@
         '<p style="margin-top:0.8rem"><a class="btn secondary" href="./builder.html?palette=owned">Design with links you keep</a></p></section>' +
         '<section class="section"><h2>Saved bracelets</h2><div class="two">' + designsHtml + '</div></section>' +
         '<section class="section"><h2>Monthly editions</h2><p class="note">Twelve sample themes. Joining does not mean these were mailed.</p><div class="two">' + themes + '</div></section>' +
+        '<section class="section" id="charm-profile"><h2>Charm profile</h2>' +
+        '<p class="note">Used only to choose your charms.</p><div id="profile-editor"></div>' +
+        '<button type="button" class="btn" id="save-profile">Save profile</button><p id="profile-status" class="form-status" role="status"></p></section>' +
         '<section class="section" id="manage"><h2>Membership</h2>' + subHtml + '</section>';
+      var editor = document.getElementById('profile-editor');
+      if (editor) {
+        editor.innerHTML = profileMarkup();
+        bindProfile(editor);
+        fillProfile(editor, data.charmProfile);
+      }
       root.Shell.fill(rootEl);
       if (owned.length) root.ProductUI.mountGrid(document.getElementById('dash-owned'), owned, { metal: (sub && sub.metal) || 'gold' });
     }
     rootEl.addEventListener('click', function (e) {
+      if (e.target.id === 'save-profile') {
+        var editor = document.getElementById('profile-editor');
+        var status = document.getElementById('profile-status');
+        if (!editor) return;
+        storeCharmProfile(editor).then(function (result) {
+          if (status) status.textContent = 'Profile saved. ' + root.Shell.captureMessage(result.mode);
+        });
+        return;
+      }
       if (e.target.id === 'dash-sample') { root.Vault.addSampleOwned(); draw(); }
       if (e.target.id === 'dash-cancel') {
         var sub = root.Vault.subscription();

@@ -12,6 +12,11 @@
     if (page && window.Pages && Pages[page]) Pages[page]();
     Shell.fill(document);
     if (document.body.getAttribute('data-sticky')) Shell.sticky();
+    if (window.Analytics) {
+      Analytics.install();
+      var viewed = page === 'home' || page === 'club' || page === 'builder' || page === 'shop';
+      if (viewed) Analytics.event('ViewContent', { content_name: page || 'page' });
+    }
     var errors = Catalog.validate();
     if (errors.length) console.error(errors);
   }

@@ -107,6 +107,7 @@
     if (dlg.open) return;
     if (typeof dlg.showModal === 'function') dlg.showModal();
     else dlg.setAttribute('open', '');
+    if (root.Analytics) root.Analytics.event('ViewContent', { content_name: charm.name, value: root.Pricing.charmCents(charm) / 100, currency: 'USD' });
   }
 
   function renderDialog(charm) {

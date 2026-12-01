@@ -16,8 +16,8 @@ Edit `js/config.js`.
 
 | What | Where |
 | --- | --- |
-| Wordmark (placeholder) | `brand.name` — currently `Your Brand` |
-| Working tagline | `brand.tagline` — `Little Things. Big Meaning.` |
+| Wordmark | `brand.name` — Fiorvelle |
+| Tagline | `brand.tagline` — Collect your happy. |
 | Hero line | `brand.hero` |
 | Supporting lines | `brand.lines` |
 | Page names | `pages.*.label` |

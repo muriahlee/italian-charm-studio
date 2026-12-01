@@ -108,6 +108,28 @@
     },
   };
 
+  var StripePaymentLinkAdapter = {
+    id: 'stripe-payment-link',
+
+    getCart: function () { return LocalDemoAdapter.getCart(); },
+    addLine: function (line) { return LocalDemoAdapter.addLine(line); },
+    updateQty: function (lineId, qty) { return LocalDemoAdapter.updateQty(lineId, qty); },
+    removeLine: function (lineId) { return LocalDemoAdapter.removeLine(lineId); },
+    clear: function () { return LocalDemoAdapter.clear(); },
+
+    beginCheckout: function () {
+      var link = root.CS.commerce && root.CS.commerce.stripePaymentLink;
+      if (link && /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(link)) {
+        return Promise.resolve({ demo: false, url: link, message: '' });
+      }
+      return Promise.resolve({
+        demo: true,
+        url: null,
+        message: 'Stripe Payment Link is empty. Checkout stays in preview until a link is added in config.',
+      });
+    },
+  };
+
   var ShopifyStorefrontAdapter = {
     id: 'shopify-storefront',
 
@@ -162,7 +184,9 @@
   };
 
   function current() {
-    if (root.CS.commerce.provider === 'shopify-storefront') return ShopifyStorefrontAdapter;
+    var provider = root.CS.commerce && root.CS.commerce.provider;
+    if (provider === 'shopify-storefront') return ShopifyStorefrontAdapter;
+    if (provider === 'stripe-payment-link') return StripePaymentLinkAdapter;
     return LocalDemoAdapter;
   }
 

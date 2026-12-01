@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muriahlee.github.io/italian-charm-studio/sitemap.xml
