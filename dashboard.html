@@ -16,15 +16,23 @@
   <link rel="stylesheet" href="css/builder.css">
   <link rel="icon" href="favicon.svg">
 </head>
-<body data-page="dashboard" data-title="dashboard" data-sticky="builder">
+<body data-page="dashboard" data-title="dashboard">
   <div id="site-header"></div>
   <main id="main">
 
     <header class="page-head">
       <p class="eyebrow">Demo dashboard</p>
       <h1 data-copy="pages.dashboard.label"></h1>
-      <p class="lede">A preview of the collection, the monthly editions, and the membership controls. Stored on this device. Not an account. Not a bill.</p>
+      <p class="lede">A preview stored on this device. Not a bill, and not a real member record until checkout is connected.</p>
     </header>
+    <section class="section" id="my-bracelet">
+      <p class="eyebrow">Account</p>
+      <h2>My Bracelet</h2>
+      <div id="order-history"></div>
+      <h3 class="shipment-label">Arrange the charms you have</h3>
+      <p class="note">Tap a charm, then a link. The layout is saved on this device. Demo only.</p>
+      <div id="builder" data-owned="true"></div>
+    </section>
     <div id="dashboard"></div>
 
   </main>
@@ -47,6 +55,7 @@
   <script src="js/shell.js"></script>
   <script src="js/product-ui.js"></script>
   <script src="js/builder.js"></script>
+  <script src="js/orders.js"></script>
   <script src="js/pages.js"></script>
   <script src="js/analytics.js"></script>
   <script src="js/init.js"></script>

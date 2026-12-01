@@ -129,7 +129,7 @@
       '</div>' +
       '<div class="cluster" style="margin-top:0.8rem">' +
         '<button type="button" class="btn" data-add-charm="' + charm.id + '" data-metal="' + dialogMetal + '">Add to bag</button>' +
-        '<a class="btn secondary" href="' + root.CS.pages.builder.href + '">' + root.Util.esc(root.CS.pages.builder.label) + '</a>' +
+        '<a class="btn secondary" href="./dashboard.html#my-bracelet">Arrange in your account</a>' +
       '</div>' +
       '<h3 class="serif" style="margin-top:1.2rem;font-size:1.6rem">Complete the story</h3>' +
       '<div class="product-grid" style="grid-template-columns:repeat(3,1fr);margin-top:0.6rem">' +

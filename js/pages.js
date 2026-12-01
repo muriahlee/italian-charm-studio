@@ -489,7 +489,7 @@
             (record.design.story ? ' · “' + root.Util.esc(record.design.story) + '”' : '') + '</p>' +
             (missing.length ? '<p>Still to add: ' + missing.map(function (charm) { return root.Util.esc(charm.name); }).join(', ') + '.</p>' +
               '<button type="button" class="btn" data-missing="' + record.id + '">Add missing charms</button>' : '<p class="note">Every charm in this design is in the vault.</p>') +
-            '<div class="cluster" style="margin-top:0.5rem"><a class="btn secondary" href="./builder.html?design=' + encodeURIComponent(record.id) + '">Open in Wear Your Story</a>' +
+            '<div class="cluster" style="margin-top:0.5rem"><a class="btn secondary" href="./dashboard.html?design=' + encodeURIComponent(record.id) + '#my-bracelet">Open in My Bracelet</a>' +
             '<button type="button" class="text-btn" data-delete-design="' + record.id + '">Remove</button></div></div></article>';
         }).join('');
       }
@@ -704,6 +704,50 @@
     draw();
   }
 
+  function syncOwnedFromOrders(orders) {
+    orders.forEach(function (order) {
+      (order.items || []).forEach(function (item) {
+        if (item.status === 'received' && item.charmId) root.Vault.addOwned(item.charmId, 'order-demo');
+      });
+    });
+  }
+
+  function renderOrders() {
+    var host = document.getElementById('order-history');
+    if (!host || !root.Orders) return;
+    var api = root.Orders.current();
+    api.list().then(function (orders) {
+      syncOwnedFromOrders(orders);
+      if (root.Builder && root.Builder.refresh) root.Builder.refresh();
+      var note = '<p class="note">Demo data. Not a real order and not a real member.</p>';
+      if (api.unavailable) {
+        host.innerHTML = note + '<p>Order history will show here after the checkout provider is connected. Nothing is shown as a real order.</p>';
+        return;
+      }
+      var upcoming = null;
+      orders.forEach(function (order) {
+        if (order.kind === 'box' && order.status !== 'received' && !upcoming) upcoming = order;
+      });
+      var upcomingHtml = '<h3 class="shipment-label">Upcoming box</h3>' + (upcoming
+        ? '<p>' + root.Util.esc(upcoming.label) + ' · ' + root.Util.esc(upcoming.status) + '</p><p class="note">Status only. No date is promised.</p>'
+        : '<p class="note">No upcoming box in this preview. No date is promised.</p>');
+      var log = orders.map(function (order) {
+        var items = (order.items || []).map(function (item) {
+          var action = item.status === 'received'
+            ? ''
+            : ' <button type="button" class="btn secondary" data-receive="' + root.Util.esc(order.id) + '" data-item="' + root.Util.esc(item.id) + '">Mark received</button>';
+          return '<li>' + root.Util.esc(item.name) + ' · ' + root.Util.esc(item.status) + action + '</li>';
+        }).join('');
+        var kind = order.kind === 'one-off' ? 'One-off purchase' : 'Monthly box';
+        return '<article><p class="eyebrow">' + kind + ' · Demo</p><h3>' + root.Util.esc(order.label) + '</h3><p>Status: ' + root.Util.esc(order.status) + '</p><ul class="quiet-list">' + items + '</ul></article>';
+      }).join('');
+      var tool = orders.length
+        ? '<button type="button" class="text-btn" id="clear-demo-orders">Clear demo history</button>'
+        : '<button type="button" class="btn secondary" id="load-demo-orders">Load labeled demo history</button>';
+      host.innerHTML = note + upcomingHtml + (log || '<p class="empty-slot">No charms recorded yet.</p>') + '<p class="hero-quiet">' + tool + '</p>';
+    });
+  }
+
   function dashboard() {
     var rootEl = document.getElementById('dashboard');
     if (!rootEl) return;
@@ -730,11 +774,11 @@
           return '<article class="panel"><h3>' + root.Util.esc(record.name) + '</h3><p class="note">' +
             (record.design.metal === 'silver' ? 'Silver tone' : 'Gold tone') +
             (record.design.story ? ' · ' + root.Util.esc(record.design.story) : '') +
-            '</p><a class="btn secondary" href="./builder.html?design=' + encodeURIComponent(record.id) + '">Open</a></article>';
+            '</p><a class="btn secondary" href="./dashboard.html?design=' + encodeURIComponent(record.id) + '#my-bracelet">Open</a></article>';
         }).join('');
       rootEl.innerHTML =
         '<section class="section"><p class="prototype-pill">Demo</p><h2>Links you keep</h2>' + ownedHtml +
-        '<p style="margin-top:0.8rem"><a class="btn secondary" href="./builder.html?palette=owned">Design with links you keep</a></p></section>' +
+        '<p style="margin-top:0.8rem"><a class="btn secondary" href="#my-bracelet">Arrange them above</a></p></section>' +
         '<section class="section"><h2>Saved bracelets</h2><div class="two">' + designsHtml + '</div></section>' +
         '<section class="section"><h2>Monthly editions</h2><p class="note">Twelve sample themes. Joining does not mean these were mailed.</p><div class="two">' + themes + '</div></section>' +
         '<section class="section" id="charm-profile"><h2>Charm profile</h2>' +
@@ -749,6 +793,27 @@
       }
       root.Shell.fill(rootEl);
       if (owned.length) root.ProductUI.mountGrid(document.getElementById('dash-owned'), owned, { metal: (sub && sub.metal) || 'gold' });
+    }
+    var history = document.getElementById('order-history');
+    if (history && !history.dataset.bound) {
+      history.dataset.bound = '1';
+      history.addEventListener('click', function (e) {
+        var api = root.Orders.current();
+        if (e.target.id === 'load-demo-orders') { api.loadDemo().then(renderOrders); return; }
+        if (e.target.id === 'clear-demo-orders') { api.clear().then(renderOrders); return; }
+        var btn = e.target.closest('[data-receive]');
+        if (!btn) return;
+        api.markReceived(btn.getAttribute('data-receive'), btn.getAttribute('data-item')).then(function (orders) {
+          syncOwnedFromOrders(orders);
+          renderOrders();
+        });
+      });
+    }
+    renderOrders();
+    var stage = document.getElementById('builder');
+    if (stage && !stage.dataset.mounted && root.Builder) {
+      stage.dataset.mounted = '1';
+      root.Builder.mount();
     }
     rootEl.addEventListener('click', function (e) {
       if (e.target.id === 'save-profile') {

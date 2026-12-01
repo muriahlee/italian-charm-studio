@@ -393,7 +393,7 @@
   }
 
   function shareUrl() {
-    var url = new URL(root.CS.pages.builder.href, root.location.href);
+    var url = new URL(root.location.href);
     url.search = '';
     url.hash = 'design=' + root.Codec.encode(state);
     return url.href;
@@ -887,7 +887,7 @@
       category: '',
       tier: '',
       query: '',
-      ownedOnly: new URLSearchParams(root.location.search).get('palette') === 'owned',
+      ownedOnly: rootEl.getAttribute('data-owned') === 'true' || new URLSearchParams(root.location.search).get('palette') === 'owned',
       note: '',
       moodTags: [],
     };
@@ -900,5 +900,11 @@
     syncUndo();
   }
 
-  root.Builder = { mount: mount };
+    root.Builder = {
+      mount: mount,
+      refresh: function () {
+        if (!rootEl) return;
+        renderPalette();
+      },
+    };
 })(typeof window !== 'undefined' ? window : globalThis);

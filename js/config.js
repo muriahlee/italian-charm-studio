@@ -133,10 +133,10 @@
     },
 
     /** Header links, in order. Membership is the main path. */
-    nav: ['club', 'builder', 'shop', 'collections', 'gifts'],
+    nav: ['club', 'shop', 'collections', 'gifts'],
     /** Collection menu. Not a sales ranking. */
     edits: ['gold', 'silver', 'teacher', 'selflove', 'little', 'giftedit'],
-    footerNav: ['builder', 'shop', 'club', 'card', 'gifts', 'dashboard', 'gold', 'silver', 'about', 'faq', 'privacy', 'shipping', 'returns', 'terms', 'siteTerms', 'cart'],
+    footerNav: ['shop', 'club', 'card', 'gifts', 'dashboard', 'gold', 'silver', 'about', 'faq', 'privacy', 'shipping', 'returns', 'terms', 'siteTerms', 'cart'],
 
     /**
      * Retail prices in US dollars.
@@ -353,6 +353,15 @@
        * Do not commit a secret key. A Payment Link URL is public, but leave it blank until launch.
        */
       stripePaymentLink: '',
+    },
+
+    /**
+     * Order history for My Bracelet.
+     * 'local-demo' stores labeled demo orders on this device.
+     * Set this to the checkout provider id when real orders exist.
+     */
+    orders: {
+      provider: 'local-demo',
     },
 
     /**
