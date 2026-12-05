@@ -299,7 +299,7 @@
     ['thanks-heart', 'CH-TH-11A', 'Gratitude Heart', 'heart', '#b76e79', 'A heart for one named good thing.'],
     ['thanks-sunflower', 'CH-TH-11B', 'Sunflower', 'sunflower', '#f4efe6', 'A sunflower that turns toward the light.'],
     ['believe-star', 'CH-TH-12A', 'Shooting Star', 'shooting-star', '#1a1714', 'A shooting star for a future you are building.'],
-    ['believe-wings', 'CH-TH-12B', 'Angel Wings', 'wings', '#f4efe6', 'Wings for trusting yourself with the next step.'],
+    ['believe-wings', 'CH-TH-12B', 'Open Wings', 'wings', '#f4efe6', 'A pair of wings for trusting yourself with the next step.'],
   ].forEach(function (row) {
     charms.push(charm({
       id: row[0],

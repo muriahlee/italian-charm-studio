@@ -315,6 +315,31 @@ figcaption,
 
 .choice-grid { display: grid; gap: 0.5rem; }
 
+.profile-q { margin: 1.15rem 0 0; border: 0; padding: 0; }
+.profile-q .q {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.profile-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.profile-choices button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+.profile-choices button[aria-pressed="true"] {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--espresso);
+}
+.profile-dates { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.profile-dates label { display: grid; gap: 0.25rem; min-width: 8rem; }
+
 .choice-grid button {
   text-align: left;
   min-height: 44px;

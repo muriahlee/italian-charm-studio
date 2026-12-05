@@ -221,6 +221,8 @@
     if (totalEl) totalEl.textContent = root.Pricing.formatCents(total);
     var buy = document.getElementById('buybar-price');
     if (buy) buy.textContent = root.Pricing.formatCents(total);
+    var meta = document.getElementById('buybar-meta');
+    if (meta) meta.textContent = state.links.length + ' links';
     var finish = document.getElementById('finish-label');
     if (finish) finish.textContent = (state.metal === 'silver' ? 'Silver tone' : 'Gold tone') + ' · ' + state.links.length + ' links · ' + state.wrist + ' in';
     var bundle = document.getElementById('bundle-note');
@@ -391,7 +393,7 @@
   }
 
   function shareUrl() {
-    var url = new URL(root.CS.pages.builder.href, root.location.href);
+    var url = new URL(root.location.href);
     url.search = '';
     url.hash = 'design=' + root.Codec.encode(state);
     return url.href;
@@ -523,6 +525,7 @@
           '</div>' +
           '<p class="note" id="finish-label"></p>' +
           '<p class="prompt-line" id="story-prompt"></p>' +
+          '<p class="note">Tap a charm, then a link. Tap that link again to remove it.</p>' +
           '<div id="stage"></div>' +
           '<p class="concept-label">Concept illustration of 9mm links. Not a product photograph. Sizing is an estimate, not a supplier certificate.</p>' +
           '<div id="inspector" class="inspector"></div>' +
@@ -604,7 +607,7 @@
           '</section>' +
         '</div>' +
       '</div>' +
-      '<div class="buybar-fixed" id="buybar"><div><div class="note">Bracelet</div><strong id="buybar-price"></strong></div><button type="button" class="btn" id="add-bracelet-bar">Add to bag</button></div>';
+      '<div class="buybar-fixed" id="buybar"><div><div class="note" id="buybar-meta">Bracelet</div><strong id="buybar-price"></strong></div><button type="button" class="btn" id="add-bracelet-bar">Add to bag</button></div>';
   }
 
   function zoomLink(index) {
@@ -699,8 +702,12 @@
       var link = e.target.closest('[data-link-index]');
       if (link) {
         var index = Number(link.getAttribute('data-link-index'));
-        if (ui.selectedCharmId) place(index, ui.selectedCharmId);
-        else {
+        if (ui.selectedCharmId) {
+          if (state.links[index] === ui.selectedCharmId) clearLink(index);
+          else place(index, ui.selectedCharmId);
+        } else if (ui.selectedIndex === index && state.links[index]) {
+          clearLink(index);
+        } else {
           ui.selectedIndex = index;
           renderStage();
         }
@@ -880,7 +887,7 @@
       category: '',
       tier: '',
       query: '',
-      ownedOnly: new URLSearchParams(root.location.search).get('palette') === 'owned',
+      ownedOnly: rootEl.getAttribute('data-owned') === 'true' || new URLSearchParams(root.location.search).get('palette') === 'owned',
       note: '',
       moodTags: [],
     };
@@ -893,5 +900,11 @@
     syncUndo();
   }
 
-  root.Builder = { mount: mount };
+    root.Builder = {
+      mount: mount,
+      refresh: function () {
+        if (!rootEl) return;
+        renderPalette();
+      },
+    };
 })(typeof window !== 'undefined' ? window : globalThis);

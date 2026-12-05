@@ -214,6 +214,43 @@
     document.body.classList.add('has-sticky');
   }
 
+  /**
+   * Same path as the waitlist. No paid service.
+   * Empty endpoint: keep the record on this device.
+   * forms.waitlistEndpoint: POST the record as JSON.
+   * forms.notifyEmail plus an email: also open a mailto.
+   */
+  function capture(record) {
+    var forms = root.CS.forms || {};
+    var endpoint = forms.waitlistEndpoint || '';
+    var notify = forms.notifyEmail || '';
+    var stored = Object.assign({ at: new Date().toISOString() }, record || {});
+    var leads = root.Store.read('waitlist', []);
+    leads.push(stored);
+    root.Store.write('waitlist', leads);
+    if (endpoint) {
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(stored),
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Request failed');
+        return { mode: 'endpoint' };
+      });
+    }
+    if (stored.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(notify)) {
+      window.location.href = 'mailto:' + notify + '?subject=' + encodeURIComponent('Fiorvelle signup') + '&body=' + encodeURIComponent(JSON.stringify(stored));
+      return Promise.resolve({ mode: 'mailto' });
+    }
+    return Promise.resolve({ mode: 'local' });
+  }
+
+  function captureMessage(mode) {
+    if (mode === 'endpoint') return 'Sent to the list configured for this shop.';
+    if (mode === 'mailto') return 'Opening an email to the shop. Also saved on this device.';
+    return 'Saved on this device only. It is not sent to the shop until forms.waitlistEndpoint or forms.notifyEmail is set in config.';
+  }
+
   function submitWaitlist(form) {
     var email = (form.email.value || '').trim();
     var status = form.querySelector('.form-status');
@@ -221,25 +258,13 @@
       if (status) status.textContent = 'Enter an email address.';
       return;
     }
-    var endpoint = root.CS.forms && root.CS.forms.waitlistEndpoint;
-    if (!endpoint) {
-      var leads = root.Store.read('waitlist', []);
-      leads.push({ email: email, source: form.getAttribute('data-source') || 'waitlist', at: new Date().toISOString() });
-      root.Store.write('waitlist', leads);
+    var source = form.getAttribute('data-source') || 'waitlist';
+    capture({ source: source, email: email }).then(function (result) {
       form.reset();
-      if (status) status.textContent = 'Saved on this device only. Nothing is sent until a form endpoint is set in config.';
-      return;
-    }
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: email, source: form.getAttribute('data-source') || 'waitlist' }),
-    }).then(function (res) {
-      if (!res.ok) throw new Error('Request failed');
-      form.reset();
-      if (status) status.textContent = 'You are on the list.';
+      if (result.mode !== 'local' && root.Analytics) root.Analytics.event('Lead', { content_name: source });
+      if (status) status.textContent = captureMessage(result.mode);
     }).catch(function () {
-      if (status) status.textContent = 'The list did not accept that address. Nothing else was stored.';
+      if (status) status.textContent = 'The list did not accept that address. A copy stays on this device.';
     });
   }
 
@@ -249,17 +274,24 @@
     if (host) host.innerHTML = header();
     if (foot) foot.innerHTML = footer();
     var key = document.body.getAttribute('data-title') || document.body.getAttribute('data-page');
-    var label = page(key) && page(key).label;
-    var title = root.CS.brand.name + ' | ' + root.CS.brand.tagline;
+    var seoPages = (root.CS.seo && root.CS.seo.pages) || {};
+    var pageSeo = seoPages[key] || {};
+    var title = pageSeo.title || (root.CS.seo && root.CS.seo.defaultTitle) || (root.CS.brand.name + ' | ' + root.CS.brand.tagline);
+    var description = pageSeo.description || (root.CS.seo && root.CS.seo.defaultDescription) || (root.CS.brand.name + '. ' + root.CS.brand.tagline);
+    var siteUrl = (root.CS.site && root.CS.site.url) || '';
+    var sharePath = (root.CS.photos && root.CS.photos.share) || '';
+    var image = siteUrl && sharePath ? siteUrl + '/' + sharePath.replace(/^\.\//, '') : '';
     document.title = title;
-    var description = root.CS.brand.name + '. ' + root.CS.brand.tagline + ' Preview, not open for orders.';
     setMeta('name', 'description', description);
     setMeta('property', 'og:title', title);
     setMeta('property', 'og:description', description);
     setMeta('property', 'og:type', 'website');
-    setMeta('name', 'twitter:card', 'summary');
+    if (image) setMeta('property', 'og:image', image);
+    if (siteUrl) setMeta('property', 'og:url', siteUrl + location.pathname);
+    setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
+    if (image) setMeta('name', 'twitter:image', image);
     setMeta('name', 'theme-color', '#E8A9A0');
   }
 
@@ -315,5 +347,7 @@
     paintCount: paintCount,
     reviews: reviews,
     trust: trust,
+    capture: capture,
+    captureMessage: captureMessage,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -28,11 +28,38 @@
     return Math.min(max, Math.max(min, n));
   }
 
+  /** Tropical sign from month and day. No year. Empty when the date is missing. */
+  function zodiacFor(month, day) {
+    var m = Number(month);
+    var d = Number(day);
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+    var key = m * 100 + d;
+    var sign = 'capricorn';
+    [
+      [120, 'aquarius'],
+      [219, 'pisces'],
+      [321, 'aries'],
+      [420, 'taurus'],
+      [521, 'gemini'],
+      [621, 'cancer'],
+      [723, 'leo'],
+      [823, 'virgo'],
+      [923, 'libra'],
+      [1023, 'scorpio'],
+      [1122, 'sagittarius'],
+      [1222, 'capricorn'],
+    ].forEach(function (row) {
+      if (key >= row[0]) sign = row[1];
+    });
+    return sign;
+  }
+
   root.Util = {
     esc: esc,
     emit: emit,
     announce: announce,
     uid: uid,
     clamp: clamp,
+    zodiacFor: zodiacFor,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

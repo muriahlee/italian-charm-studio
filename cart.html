@@ -23,13 +23,21 @@
     <header class="page-head">
       <p class="eyebrow">Bag</p>
       <h1 data-copy="pages.cart.label"></h1>
-      <p class="lede">Review the bracelet, change a quantity, then continue. Payment happens later, on Shopify. Not here.</p>
+      <p class="lede">Review the bag, then continue. Checkout is not connected, so no payment is taken.</p>
     </header>
     <div id="cart-app" class="section" style="padding-top:0">
       <div id="cart-lines"></div>
       <aside id="cart-summary" aria-label="Summary"></aside>
-      <div id="checkout"></div>
     </div>
+    <section class="section" id="preorder">
+      <h2>Want a launch note?</h2>
+      <p class="note">Leave an email. Until a form endpoint or a shop email is set in config, the address stays on this device and is not sent anywhere.</p>
+      <form class="capture" data-waitlist data-source="preorder" novalidate>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <button class="btn" type="submit">Save my email</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </section>
 
   </main>
   <div id="site-footer"><p>Collect your happy.</p></div>
@@ -54,6 +62,7 @@
   <script src="js/product-ui.js"></script>
   <script src="js/builder.js"></script>
   <script src="js/pages.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/init.js"></script>
 </body>
 </html>

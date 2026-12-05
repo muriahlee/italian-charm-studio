@@ -22,6 +22,7 @@
       subscription: null,
       quiz: null,
       referral: null,
+      charmProfile: null,
     };
   }
 
@@ -132,6 +133,14 @@
     setQuiz: function (quiz) {
       var data = load();
       data.quiz = quiz;
+      return commit(data);
+    },
+
+    charmProfile: function () { return load().charmProfile; },
+
+    setCharmProfile: function (profile) {
+      var data = load();
+      data.charmProfile = profile;
       return commit(data);
     },
 

@@ -29,7 +29,7 @@
       s.comfortMm +
       'mm of comfort, divided by ' +
       s.linkPitchMm +
-      'mm per link, then rounded. A 6.5 inch wrist comes to 18 links. Confirm final link geometry with the supplier before launch.'
+      'mm per link, then rounded, and kept between 16 and 21 links. About 6.3 to 6.5 inches is 18 links. Smaller wrists are 16 or 17. Larger wrists are 19, 20, or 21. This is an estimate, not a supplier certificate.'
     );
   }
 

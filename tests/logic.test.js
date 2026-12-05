@@ -64,7 +64,7 @@ function load(rel) {
   'js/recommendations.js',
 ].forEach(load);
 
-const { CS, Catalog, Pricing, Sizing, Cart, Codec, StylistEngine, Stylist, Vault, Recs } = context;
+const { CS, Catalog, Pricing, Sizing, Cart, Codec, StylistEngine, Stylist, Vault, Recs, Util } = context;
 let failed = 0;
 function assert(cond, msg) {
   if (!cond) {
@@ -113,7 +113,20 @@ Catalog.charms.forEach((charm) => {
 
 assert(Sizing.linksForWrist(6.5) === 18, '6.5in is 18 links, got ' + Sizing.linksForWrist(6.5));
 assert(Sizing.linksForWrist(6) === 17, '6in');
+assert(Sizing.linksForWrist(5.5) === 16, '5.5in ' + Sizing.linksForWrist(5.5));
+assert(Sizing.linksForWrist(6.75) === 19, '6.75in ' + Sizing.linksForWrist(6.75));
 assert(Sizing.linksForWrist(7) === 20, '7in ' + Sizing.linksForWrist(7));
+assert(Sizing.linksForWrist(7.5) === 21, '7.5in ' + Sizing.linksForWrist(7.5));
+assert(Sizing.linksForWrist(8) === 21, '8in clamps to 21, got ' + Sizing.linksForWrist(8));
+assert(CS.sizing.minLinks === 16 && CS.sizing.maxLinks === 21, 'link range');
+assert(Util.zodiacFor(1, 19) === 'capricorn', 'jan 19');
+assert(Util.zodiacFor(1, 20) === 'aquarius', 'jan 20');
+assert(Util.zodiacFor(3, 21) === 'aries', 'mar 21');
+assert(Util.zodiacFor(12, 21) === 'sagittarius', 'dec 21');
+assert(Util.zodiacFor(12, 22) === 'capricorn', 'dec 22');
+assert(Util.zodiacFor('', '') === '', 'blank birthday');
+Vault.setCharmProfile({ pet: 'cat', hobbies: ['reading'], notes: 'tiny bows' });
+assert(Vault.charmProfile().pet === 'cat' && Vault.charmProfile().notes === 'tiny bows', 'charm profile stored');
 
 const quote = Pricing.bundleQuote();
 assert(quote && quote.bundleCents === 3499, 'bundle cents');
@@ -204,7 +217,8 @@ assert(html.includes('Fiorvelle Monthly Collection'), 'subscription name on home
 assert(html.includes('$49.99') && html.includes('3-month minimum'), 'first month and minimum on home');
 assert(!html.toLowerCase().includes('welcome fee'), 'home avoids welcome fee');
 assert(html.includes('assets/brand/fiorvelle_logo_full.png'), 'hero logo');
-assert(html.includes('assets/mood/hero-wrist.jpg'), 'hero mood image');
+assert(html.includes('assets/photos/hero.jpg'), 'hero photo slot');
+assert(html.includes('$49.99') && html.includes('3-month minimum'), 'offer in the hero');
 const shell = fs.readFileSync(path.join(root, 'js/shell.js'), 'utf8');
 assert(shell.includes('assets/brand/fiorvelle_wordmark.png') && shell.includes('alt="Fiorvelle"'), 'header wordmark image');
 assert(fs.existsSync(path.join(root, 'assets/brand/fiorvelle_wordmark.png')), 'wordmark file');
